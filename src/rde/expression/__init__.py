@@ -1,6 +1,6 @@
 """Expression DSL for auto-invented metrics."""
 
-from rde.backends.resolve import default_expr_backend, expr_backend_choices
+from rde.base.machine import default_expr_backend, expr_backend_choices
 from rde.expression.ast import Expr
 from rde.expression.batch import (
     EvalBackend,

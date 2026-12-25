@@ -3,12 +3,12 @@
 Every kernel here operates on a whole batch `(B, N)` in one call — a single
 vectorized/BLAS/GPU op, never a Python loop over `B` or `N`. This is the
 numeric floor that `grammar.py`, `search.py`, `pareto.py`, and `operator.py`
-build on, mirroring the existing dual-backend split in `rde.backends`
+build on, mirroring the backend names of `rde.base.backend`
 (`NumpyBackend` / `MlxBackend`) rather than inventing a second convention.
 
 `NumpySearchBackend` is exercised by the full test suite on every machine.
 `MlxSearchBackend` targets Apple Silicon GPU and is exercised only when
-`rde.backends.mlx_usable()` is true (see `dev-machine-profile`); it is
+`rde.base.machine.mlx_usable()` is true (see `dev-machine-profile`); it is
 implemented against MLX's documented, numpy-compatible core ops
 (`mx.fft.rfft/irfft`, `mx.cumsum`, `mx.argsort`, `mx.take_along_axis`,
 matmul, reductions) so the two backends compute identical results, but it
@@ -22,7 +22,8 @@ from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
-from rde.backends import mlx_usable
+from rde.base.backend import resolve_backend_name
+from rde.base.machine import mlx_usable
 
 
 @runtime_checkable
@@ -223,7 +224,7 @@ class NumpySearchBackend:
 
 
 class MlxSearchBackend:
-    """Apple Silicon GPU path. Requires `rde.backends.mlx_usable()`."""
+    """Apple Silicon GPU path. Requires `rde.base.machine.mlx_usable()`."""
 
     name = "mlx"
 
@@ -370,14 +371,18 @@ class MlxSearchBackend:
 
 
 def get_array_backend(name: str | None = None) -> ArraySearchBackend:
-    """Select a search backend: "numpy" (default), "mlx", or `None`/"auto".
+    """The batched kernels for backend ``name``: ``"numpy"``, ``"mlx"`` or ``"auto"``.
 
-    "auto" prefers MLX when `rde.backends.mlx_usable()` is true, else NumPy —
-    the same policy `rde.backends.default_compute_backend()` uses elsewhere.
+    ``None`` follows the library default (``rde.set_backend`` / ``RDE_BACKEND``).
+    These kernels exist for NumPy and MLX only; any other backend name raises
+    ``ValueError`` (pass ``backend=get_array_backend("numpy")`` explicitly).
     """
-    key = name or ("mlx" if mlx_usable() else "numpy")
+    key = resolve_backend_name(name)
     if key == "numpy":
         return NumpySearchBackend()
     if key == "mlx":
         return MlxSearchBackend()
-    raise ValueError(f"Unknown array search backend: {key!r}")
+    raise ValueError(
+        f"Representation kernels support 'numpy' and 'mlx', not {key!r}. "
+        "Pass a backend explicitly or call rde.set_backend('numpy')."
+    )

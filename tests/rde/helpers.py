@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from rde.core.registry import Registry
+from rde.base.interfaces import Registry
 from rde.features import register_builtin_descriptors, register_builtin_metrics
-from rde.testing import SyntheticPolyDomain
+from tests.rde.synthetic_poly import SyntheticPolyDomain
 
 
 def toy_registry() -> Registry:

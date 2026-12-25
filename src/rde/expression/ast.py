@@ -1,4 +1,4 @@
-"""Safe expression trees over descriptor columns (Phase 3)."""
+"""Safe expression trees over named feature columns."""
 
 from __future__ import annotations
 

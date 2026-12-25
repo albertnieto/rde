@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections import Counter
 from math import gcd
 
-from rde.core.protocols import QueryTape
+from rde.base.interfaces import QueryTape
 from rde.recovery.tape import collision_groups
 
 

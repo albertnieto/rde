@@ -1,43 +1,42 @@
-"""Generic array feature extractors (domain-agnostic)."""
+"""Feature extractors: arrays in, numbers out.
 
-from rde.features import compress, dynamics, fourier, graph, landscape, matrix, spectral, stats
-from rde.runtime.metrics import register_composite_metrics
-from rde.core.protocols import CallableDescriptor
-from rde.core.registry import Registry
-from rde.descriptor_gen.pipeline import generated_descriptor
+Each module is independent and works on plain NumPy arrays. Modules that also
+expose a ``descriptor(instance, slice, cache)`` function can be registered as
+a :class:`~rde.base.interfaces.Descriptor` with :func:`register_builtin_descriptors`.
+"""
+
+from rde.base.interfaces import CallableDescriptor, Registry
+from rde.features import compress, dynamics, fourier, graph, landscape, matrix, metrics, spectral, stats
 
 __all__ = [
+    "compress",
     "dynamics",
     "fourier",
     "graph",
     "landscape",
     "matrix",
+    "metrics",
     "register_builtin_descriptors",
     "register_builtin_metrics",
-    "register_generated_descriptors",
     "spectral",
     "stats",
 ]
 
 
 def register_builtin_descriptors(registry: Registry) -> None:
-    """Register built-in domain-agnostic descriptors."""
-    registry.register_descriptor(CallableDescriptor("spectral", spectral.descriptor))
-    registry.register_descriptor(CallableDescriptor("stats", stats.descriptor))
-    registry.register_descriptor(CallableDescriptor("compress", compress.descriptor))
-    registry.register_descriptor(CallableDescriptor("fourier", fourier.descriptor))
-    registry.register_descriptor(CallableDescriptor("matrix", matrix.descriptor))
-    registry.register_descriptor(CallableDescriptor("graph", graph.descriptor))
-    registry.register_descriptor(CallableDescriptor("landscape", landscape.descriptor))
-    registry.register_descriptor(CallableDescriptor("gen", generated_descriptor))
-
-
-def register_generated_descriptors(registry: Registry) -> None:
-    """Alias for registering parameterized descriptor generators only."""
-    if "gen" not in registry.list_descriptors():
-        registry.register_descriptor(CallableDescriptor("gen", generated_descriptor))
+    """Register the built-in descriptors (spectral, stats, compress, fourier, matrix, graph, landscape)."""
+    for name, module in (
+        ("spectral", spectral),
+        ("stats", stats),
+        ("compress", compress),
+        ("fourier", fourier),
+        ("matrix", matrix),
+        ("graph", graph),
+        ("landscape", landscape),
+    ):
+        registry.register_descriptor(CallableDescriptor(name, module.descriptor))
 
 
 def register_builtin_metrics(registry: Registry) -> None:
-    """Register composite representation metrics."""
-    register_composite_metrics(registry)
+    """Register the composite metrics from :mod:`rde.features.metrics`."""
+    metrics.register_composite_metrics(registry)

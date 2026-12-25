@@ -1,6 +1,6 @@
 """Formal (SymPy, exact-rational) verification — distinct from numeric certification.
 
-Phase 4 of the representation-discovery roadmap. `certificate.py`'s
+`certificate.py`'s
 `Certificate.status in {"verified", "refuted"}` is numerical evidence: a
 floating-point roundtrip within tolerance. This module never reuses that
 vocabulary — `FormalCertificate.status in {"proved", "disproved"}` — because

@@ -7,11 +7,8 @@ concentrate ~100% of its AC energy in one frequency; an outer-product
 matrix really does have one nonzero normalized singular value; a genuinely
 circulant matrix really is exactly invariant under simultaneous cyclic
 row/column shift and exactly diagonalized by the full DFT. This file covers
-the domain-agnostic (synthetic-but-mathematically-real) case; see
-`tests/rde_domains/test_tsp_circulant_structure.py` for the same two checks
-verified against real `rde_domains.tsp.circulant`-generated distance
-matrices, not fabricated data — core (this file) must never import
-`rde_domains`.
+the synthetic case; `examples/tests/test_tsp_circulant_structure.py`
+runs the same two checks on TSP distance matrices.
 """
 
 from __future__ import annotations

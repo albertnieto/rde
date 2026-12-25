@@ -1,7 +1,7 @@
 """A tiny, deterministic, resource-bounded stack machine.
 
 Deliberately minimal -- this is a *baseline* candidate execution substrate
-for `rde.search`, not a claim it scales past small instruction counts (see
+for `rde.base.search`, not a claim it scales past small instruction counts (see
 `rde.substrate.enumeration`'s module docstring for the same honest framing
 `rde.representation.program_search` already applies to its own exhaustive,
 not heuristic, search over typed primitives). `execute` is total and

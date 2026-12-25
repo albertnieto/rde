@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from rde.core.protocols import QueryTape
+from rde.base.interfaces import QueryTape
 
 
 def collision_groups(tape: QueryTape) -> list[list[int]]:

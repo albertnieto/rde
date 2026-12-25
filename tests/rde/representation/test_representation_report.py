@@ -6,7 +6,6 @@ import json
 
 import numpy as np
 
-from rde.io.store import Store
 from rde.representation import (
     build_primitive_representations,
     diagonalization_report_payload,
@@ -14,9 +13,7 @@ from rde.representation import (
     rank_representations,
     search_report_payload,
     write_diagonalization_report,
-    write_diagonalization_report_to_store,
     write_search_report,
-    write_search_report_to_store,
 )
 from rde.representation.array_backend import NumpySearchBackend
 
@@ -123,44 +120,3 @@ def test_search_report_payload_serializes_composed_chain_candidates(tmp_path):
     assert {c["representation_id"] for c in loaded["candidates"]} == {
         c.representation_id for c in ranked
     }
-
-
-def test_write_search_report_to_store_appends_the_same_payload(tmp_path):
-    rng = np.random.default_rng(5)
-    batch = rng.normal(size=(4, 6))
-    ranked = rank_representations(batch, n=6, backend=BACKEND)
-
-    store = Store(tmp_path)
-    write_search_report_to_store(ranked, store, "run_repr_001")
-    store.flush("run_repr_001")
-
-    rows = store.read_representation_reports("run_repr_001")
-    assert rows == [search_report_payload(ranked)]
-
-
-def test_write_diagonalization_report_to_store_appends_the_same_payload(tmp_path):
-    from scipy.linalg import circulant
-
-    n = 6
-    rng = np.random.default_rng(6)
-    U = circulant(rng.normal(size=n)).T
-    ranked = rank_by_diagonalization(U, n=n, backend=BACKEND)
-
-    store = Store(tmp_path)
-    write_diagonalization_report_to_store(ranked, store, "run_repr_002")
-    store.flush("run_repr_002")
-
-    rows = store.read_representation_reports("run_repr_002")
-    assert rows == [diagonalization_report_payload(ranked)]
-
-
-def test_write_search_report_to_store_is_appendable_across_multiple_calls(tmp_path):
-    store = Store(tmp_path)
-    for seed_offset in range(3):
-        batch = np.random.default_rng(7 + seed_offset).normal(size=(3, 5))
-        ranked = rank_representations(batch, n=5, backend=BACKEND)
-        write_search_report_to_store(ranked, store, "run_repr_003")
-    store.flush("run_repr_003")
-
-    rows = store.read_representation_reports("run_repr_003")
-    assert len(rows) == 3

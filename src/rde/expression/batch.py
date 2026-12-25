@@ -1,17 +1,15 @@
-"""Chunked / streaming evaluation of expression candidates (Phase 3 scale-up)."""
+"""Chunked / streaming evaluation of many expression candidates on a backend."""
 
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 
-from rde.backends.resolve import (
+from rde.base.machine import (
     ExprBackendName,
     GpuBackendError,
-    default_expr_backend,
-    expr_backend_choices,
     is_gpu_expr_backend,
     resolve_expr_backend,
 )
@@ -24,14 +22,12 @@ EvalBackend = ExprBackendName
 # GPU expression eval pays off only above this row count (host↔device sync dominates below).
 GPU_EXPR_MIN_ROWS = 512
 
-ProgressCallback = Callable[[int, int, str], None]
-
 _LOG = logging.getLogger(__name__)
 
 
 def build_env(rows: list[dict[str, Any]], variables: list[str]) -> dict[str, np.ndarray]:
     """Extract a row-oriented feature table into reusable numeric columns."""
-    from rde.analyze.feature_table import FeatureTable
+    from rde.base.table import FeatureTable
 
     return FeatureTable.from_rows(rows, columns=variables).env(variables)
 
@@ -177,10 +173,10 @@ def score_expression(
                 values = np.array([], dtype=float)
             return r2, pr, values
         if backend in {"torch", "torch_mps"} and torch_env is not None:
-            from rde.backends.torch_mps_backend import _as_numpy
+            from rde.base.machine import torch_to_numpy
             from rde.expression.torch_eval import evaluate_expr_torch
 
-            values = _as_numpy(evaluate_expr_torch(expr, torch_env))
+            values = torch_to_numpy(evaluate_expr_torch(expr, torch_env))
         else:
             values = _eval_values(expr, env, backend=backend)
     except (
@@ -269,7 +265,7 @@ def evaluate_chunk(
         # evaluating every candidate through score_expression_mlx creates a
         # Metal synchronization storm on million-expression searches.
         from rde.expression.mlx_eval import mlx_to_numpy_batch
-        from rde.runtime.resilience import SOFT_FAIL_EXCEPTIONS
+        from rde.base.resilience import SOFT_FAIL_EXCEPTIONS
 
         try:
             scores = score_population(

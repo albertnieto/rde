@@ -5,8 +5,8 @@ pairs; `GroupClosureProgram` reads collision-group membership directly
 instead, and `PairCombine` composes two programs into one paired-output
 program (see `rde.recovery.search_space` for the depth-2 search that builds
 and scores those pairings). None of these names a group family -- what
-family a given program or pair happens to solve is discovered by
-`campaign.py`'s discovery/confirmatory split, not designed in by picking a
+family a given program or pair happens to solve is found by a
+discovery/confirmatory split, not designed in by picking a
 family and hand-fitting a class to it. Finding ``xor_mode_high_half`` on
 Heisenberg is a lead about this bit embedding, not an automatic new quantum
 algorithm.
@@ -20,7 +20,7 @@ from typing import Any
 
 import numpy as np
 
-from rde.core.protocols import QueryTape
+from rde.base.interfaces import QueryTape
 from rde.recovery.extractors import (
     AdditiveGcdExtractor,
     AdditiveSumExtractor,
@@ -318,7 +318,7 @@ def enumerate_recovery_programs() -> tuple[object, ...]:
             for post in POSTS:
                 programs.append(CollisionProgram(bag, reducer, post))
         programs.append(UniqueMaskedProgram(bag, 3))
-    # Radius four is fixed in EXP-001's preregistration.  It is broad enough
+    # Radius four is fixed in advance (see examples/archive/EXP-001).  It is broad enough
     # for both independently specified bounded-label perturbation models;
     # it is not tuned per family or after observing held-out results.
     for bag in BAGS:

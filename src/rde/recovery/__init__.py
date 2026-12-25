@@ -6,7 +6,7 @@ hidden object, and search is over ``RecoveryProtocol`` extractors that see
 only a ``QueryTape``. Divide/combine recurrences stay in ``rde.synthesis``.
 """
 
-from rde.core.protocols import QueryTape, RecoveryDomain, RecoveryProtocol
+from rde.base.interfaces import QueryTape, RecoveryDomain, RecoveryProtocol
 from rde.recovery.extractors import (
     AdditiveGcdExtractor,
     AdditiveSumExtractor,

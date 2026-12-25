@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from rde.core.protocols import SynthesisDomain
+from rde.base.interfaces import SynthesisDomain
 from rde.synthesis.recurrence import meets_target, solve_recurrence
 from rde.synthesis.skeleton import AlgorithmSkeleton, default_skeleton_catalog
 
@@ -330,8 +330,7 @@ def synthesize(
 
 
 def write_synthesis_conjectures_jsonl(report: SynthesisReport, path: str | Path) -> None:
-    """Persist one row per candidate skeleton, mirroring conjectures.jsonl /
-    lower_bound_conjectures.jsonl (same discovery/ hand-off contract)."""
+    """Write one JSON line per candidate skeleton to ``path``."""
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8") as fh:

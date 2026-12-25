@@ -1,4 +1,4 @@
-"""Operator transport across representations (Phase 6).
+"""Operator transport across representations.
 
 Given a linear operator `U` (an `(n, n)` matrix acting on the object's raw
 vector value) and a representation `R` whose encode/decode are themselves

@@ -5,7 +5,7 @@ mathematical meaning attached (no `Vector`/`Function`/`Generator` type
 anywhere in this package): whatever behavior a `Program` has comes from
 executing it (`rde.substrate.vm.execute`) and comparing that behavior
 against a caller-supplied verifier, same as every other candidate type
-`rde.search` operates on.
+`rde.base.search` operates on.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ class Program:
 
     @property
     def program_id(self) -> str:
-        """Stable textual id -- the `candidate_id` `rde.search` keys results on."""
+        """Stable textual id -- the `candidate_id` `rde.base.search` keys results on."""
         body = ",".join(f"{ins.opcode}:{ins.operand}" for ins in self.instructions)
         return f"prog[{body}]"
 

@@ -1,14 +1,10 @@
 ---
-description: RDE domain adapter pointer
-globs: src/rde_domains/**/*.py
+description: RDE example domain pointer
+globs: examples/**/*.py
 alwaysApply: false
 ---
 
-Follow the library contracts in `src/rde/docs/methodology.md`,
-`src/rde/docs/ARCHITECTURE.md`, `src/rde/docs/engineering.md`, and
-`src/rde/docs/experiment-playbook.md`. HSP and TSP code is an `rde.domains`
-plugin; core RDE must remain adapter-independent.
-
-Each domain's access model, predictors, targets, and held-out families live
-in its `DomainContract` (`src/rde_domains/contracts.py`), not a separate
-charter document.
+HSP and TSP are examples built on the library. They may import `rde`; the
+library (`src/rde/`) and its tests (`tests/rde/`) must never import them.
+Each domain exposes `plugin.register(registry, **kwargs)`. The old
+domain-contract and experiment rules are archived in `docs/methodology/`.

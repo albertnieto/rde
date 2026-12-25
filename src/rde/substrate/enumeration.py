@@ -1,13 +1,13 @@
 """Bounded brute-force enumeration of `rde.substrate.program.Program`s.
 
-Deliberately the simplest possible candidate source for `rde.search` --
+Deliberately the simplest possible candidate source for `rde.base.search` --
 exhaustive over `{opcodes} x {operand range}` up to a fixed instruction
 count, no mutation/crossover/learned proposal. This is a genuine instance of
 an ontology-free candidate space (candidates are bare instruction
 sequences, not typed grammar primitives), offered as an *alternative*, not
 a replacement, to `rde.representation.program_search`'s typed-grammar
 enumeration -- both plug into the same
-`rde.search.holdout_search.search_with_holdout` engine, so which one a
+`rde.base.search.search_with_holdout` engine, so which one a
 caller uses is a runtime choice, not an architectural commitment.
 
 Candidate count grows as roughly `O((n_opcodes * operand_range) **

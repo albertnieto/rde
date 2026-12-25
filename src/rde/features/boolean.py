@@ -1,7 +1,6 @@
 """Boolean/finite-domain hidden-structure descriptors.
 
-Two tiers, matching this project's POLYNOMIAL_INPUT / ENUMERATED_ORACLE
-split (see `rde.core.feature_contract`):
+Two tiers:
 
 - **Bounded-query (predictor-eligible).** Computed from a poly(n)-sized
   random sample of oracle query pairs and a poly(n)-sized sample of

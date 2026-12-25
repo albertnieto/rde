@@ -8,7 +8,10 @@ on:
 
 jobs:
   test:
-    runs-on: macos-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,6 +22,8 @@ jobs:
           python -m pip install -U pip
           python -m pip install -e ".[dev]"
       - name: Machine profile
-        run: python -m rde machine-profile --json
+        run: python -c "import rde; print(rde.machine_profile())"
+      - name: Lint
+        run: ruff check .
       - name: Tests
-        run: python -m pytest tests/rde tests/rde_domains -q
+        run: python -m pytest -n auto -q

@@ -1,6 +1,6 @@
 """`RepresentationGraph`: representations as nodes, transformations as edges.
 
-Phase 2 of the representation-discovery roadmap. A graph exists because you
+A graph exists because you
 will not always have a direct `Transformation` between two representations
 you care about — you may only have `R1 -> R2` and `R2 -> R3` registered.
 `find_path` finds the cheapest chain by declared `Transformation.cost`, and
@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import heapq
 import itertools
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from rde.representation.certificate import Certificate, certify_roundtrip
