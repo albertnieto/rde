@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/rde-logo.jpg" alt="RDE — Representation Discovery Engine" width="100%">
+</p>
+
 # RDE — Representation Discovery Engine
 
 RDE is a Python toolbox for finding structure in data: which numbers describe
@@ -100,6 +104,14 @@ batch = np.stack([np.sin(2 * np.pi * k * t) for k in (1, 2, 3)])
 for cand in rank_representations(batch, n=16)[:3]:
     print(cand.representation_id, round(cand.complexity, 3), cand.certificate.status)
 ```
+
+### A longer example
+
+[`examples/toolbox_tour.py`](examples/toolbox_tour.py) chains five tools on
+one small dataset (noisy sine waves with a hidden signal-to-noise ratio):
+features → statistics with an FDR correction → formula search →
+representation search → PCA. Run it with
+`.venv/bin/python examples/toolbox_tour.py`.
 
 ## Domains
 

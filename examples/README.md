@@ -5,6 +5,7 @@ that the library stays free of any one research area.
 
 | Folder | What it is |
 |---|---|
+| `toolbox_tour.py` | a short script chaining five library tools on one dataset; start here |
 | `hsp_functions/` | Boolean functions with a hidden subgroup structure, observed through a bounded number of queries |
 | `tsp/` | Euclidean travelling-salesman instances: clustered, uniform, circulant-symmetric, cost landscapes |
 | `tests/` | tests for both (run with the main suite) |
