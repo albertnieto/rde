@@ -9,11 +9,10 @@ alternative: candidates are bare instruction sequences (`program.Program`)
 for a tiny deterministic stack machine (`vm.execute`), enumerated by brute
 force (`enumeration.enumerate_programs`) with no attached mathematical
 meaning -- whatever a program "means" comes only from a caller-supplied
-verifier via `rde.search.holdout_search.search_with_holdout`, exactly like
+verifier via `rde.base.search.search_with_holdout`, exactly like
 every other candidate space in this codebase.
 
-Core-only: no `rde_domains` import, same boundary as everywhere else in
-`src/rde/`. See `rde/testing/vm_toy.py` for an end-to-end demonstration.
+See `tests/rde/vm_toy.py` for an end-to-end demonstration.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Multi-objective ranking over representation candidates (Phase 5).
+"""Multi-objective ranking over representation candidates.
 
 Every objective here is minimized (description complexity, conversion cost,
 roundtrip error, ...). Dominance is the whole `(K, K, M)` pairwise

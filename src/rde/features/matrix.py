@@ -1,11 +1,11 @@
-"""Matrix descriptors for square coefficient arrays (e.g. QUBO Q)."""
+"""Features of square coefficient matrices (trace, norms, sparsity, spectrum, ...)."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from rde.core.instance import InstanceRecord
-from rde.core.protocols import SimpleFamilySlice
+from rde.base.interfaces import InstanceRecord
+from rde.base.interfaces import SimpleFamilySlice
 from rde.features.spectral import effective_rank
 
 

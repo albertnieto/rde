@@ -1,4 +1,4 @@
-"""Compression-proxy descriptors (native gzip/lzma/zlib/bz2 only, v0.3)."""
+"""Compression-proxy features (standard-library gzip/lzma/zlib/bz2 only)."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import zlib
 
 import numpy as np
 
-from rde.core.instance import InstanceRecord
-from rde.core.protocols import SimpleFamilySlice
+from rde.base.interfaces import InstanceRecord
+from rde.base.interfaces import SimpleFamilySlice
 
 COMPRESS_VERSION = "v0.3_native_only"
 

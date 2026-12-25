@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from rde.core.instance import InstanceRecord
-from rde.core.protocols import SimpleFamilySlice
+from rde.base.interfaces import InstanceRecord
+from rde.base.interfaces import SimpleFamilySlice
 
 
 def walsh_hadamard(values: np.ndarray) -> np.ndarray:

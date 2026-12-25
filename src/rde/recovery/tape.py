@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from rde.core.protocols import QueryTape
+from rde.base.interfaces import QueryTape
 
 
 def collision_groups(tape: QueryTape) -> list[list[int]]:
@@ -38,10 +38,9 @@ def near_collision_groups(tape: QueryTape, *, radius: int = 4) -> list[list[int]
     this is expected linear work in the tape length, unlike an all-pairs
     distance scan.
 
-    The current HSP adapter emits 63-bit labels and is scoped through
-    ``n_bits <= 24``.  The fixed five-way partition is consequently part of
-    this adapter's declared finite-horizon resource model, rather than an
-    asymptotic claim about arbitrary-width label encodings.
+    The fixed five-way partition is tuned for labels of up to about 64 bits
+    and inputs of up to about 24 bits. It is a finite-size resource choice,
+    not an asymptotic claim about arbitrary-width label encodings.
     """
     radius = int(radius)
     if radius < 0 or radius > 4:

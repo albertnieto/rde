@@ -9,7 +9,7 @@ from rde.features.landscape import count_local_minima, descriptor_for_vector
 from rde.features.matrix import descriptor_for_matrix as matrix_desc
 
 
-def test_matrix_descriptor_on_qubo_like_matrix():
+def test_matrix_descriptor_on_upper_triangular_matrix():
     q = np.array([[1.0, -2.0, 0.0], [0.0, 2.0, 1.0], [0.0, 0.0, -1.0]])
     out = matrix_desc(q, name="Q")
     assert out["matrix.Q.size"] == 3.0

@@ -1,4 +1,4 @@
-"""Enumerate candidate metric expressions from descriptor variables (Phase 3)."""
+"""Enumerate candidate expressions from feature variables."""
 
 from __future__ import annotations
 

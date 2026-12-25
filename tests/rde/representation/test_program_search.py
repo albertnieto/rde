@@ -150,7 +150,6 @@ def test_sorted_complex_then_difference_beats_depth_2_on_conjugate_paired_spectr
     # conjugate pairs are no longer numerically equal), confirming this is
     # a real structural property of the data, not an artifact of the metric.
     n = 16
-    rng = np.random.default_rng(6)
     t = np.arange(n)
     freqs = [1, 2, 3, 4, 5]
     batch = np.stack(

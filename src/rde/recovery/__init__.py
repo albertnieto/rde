@@ -1,12 +1,14 @@
-"""Mode 2 query-tape recovery — extract planted structure under a budget.
+"""Query-tape recovery: recover a hidden object from a limited number of queries.
 
-This is not a third science mode. It is the HSP-shaped surface of reverse
-synthesis: ``C_target`` is a poly(n) query budget plus exact recovery of a
-hidden object, and search is over ``RecoveryProtocol`` extractors that see
-only a ``QueryTape``. Divide/combine recurrences stay in ``rde.synthesis``.
+A ``RecoveryDomain`` plants a hidden object and answers queries; a
+``RecoveryProtocol`` sees only the ``QueryTape`` (the queries and answers)
+and must return the hidden object exactly, within a query budget. This
+package holds generic extractors, an enumerated program catalog, and the
+search that scores programs on a discovery split and confirms them on a
+held-out split. Divide/combine recurrences are in ``rde.synthesis``.
 """
 
-from rde.core.protocols import QueryTape, RecoveryDomain, RecoveryProtocol
+from rde.base.interfaces import QueryTape, RecoveryDomain, RecoveryProtocol
 from rde.recovery.extractors import (
     AdditiveGcdExtractor,
     AdditiveSumExtractor,
@@ -26,7 +28,6 @@ from rde.recovery.search_space import (
     enumerate_recovery_chains,
     search_recovery_chains,
 )
-from rde.recovery.campaign import ProtocolSearchVerdict, assess_protocol_search
 
 __all__ = [
     "AdditiveGcdExtractor",
@@ -41,9 +42,7 @@ __all__ = [
     "RecoveryProtocol",
     "RecoveryReport",
     "RecoveryRow",
-    "ProtocolSearchVerdict",
     "XorCollisionExtractor",
-    "assess_protocol_search",
     "default_extractor_catalog",
     "enumerate_recovery_chains",
     "enumerate_recovery_programs",

@@ -6,22 +6,23 @@ here.
 
 ## Before editing
 
-1. Classify work as **RDE core** or **domain adapter** (HSP/TSP). Core must not
-   import `rde_domains`.
+1. Classify work as **library** (`src/rde/`) or **example** (`examples/`). The
+   library must not import examples, domains or private packages.
 2. Read `AGENTS.md`, `CLAUDE.md`, the relevant RDE docs, then inspect `git
    status` and the current diff. Preserve unrelated changes.
 3. Use `.venv/bin/python3` for every project command.
-4. Run `.venv/bin/python3 -m rde machine-profile` before backend/GPU work.
+4. Run `.venv/bin/python3 -c "import rde; print(rde.machine_profile())"` before backend/GPU work.
 5. **Optimization-first:** new hot paths ship with MLX/vectorization/batching
-   and worker-safe pipeline hooks. RDE experiments follow
-   `src/rde/docs/experiment-playbook.md`.
+   from the first commit.
 6. Add or update regression tests with the implementation.
 
 ## Backend and device contracts
 
-- RDE compute and expression evaluation are separate backend choices.
-- Route through `rde.backends.resolve` and `rde.expression.batch.prepare_device_envs`.
-- Detect the active machine with `rde machine-profile`. Never assume Intel vs
+- Array backends are chosen through `rde.base.backend` (`rde.set_backend`).
+  Expression evaluation resolves its own names with
+  `rde.base.machine.resolve_expr_backend` and
+  `rde.expression.batch.prepare_device_envs`.
+- Detect the active machine with `rde.machine_profile()`. Never assume Intel vs
   Apple Silicon from static docs.
 - On `intel_mac`, NumPy/CPU is default. On `apple_silicon_mac`, MLX is primary.
 - Record requested backend, effective backend, and fallback reason.
@@ -37,19 +38,18 @@ here.
   exception.
 - Reuse domain caches via `prepare_instance` for expensive shared primitives.
 - Bound memory: chunked pools, streaming JSONL, observable sequential fallback.
-- Non-trivial runs need live progress and durable structured logs.
+- Long-running tools accept a progress callback (`rde.base.progress`).
 
 ## Numerical and data-integrity rules
 
 - Mask non-finite pairs, guard denominators, preserve `NaN` for undefined stats.
-- Persist configuration fingerprints, backend provenance, timings, and resume metadata.
+- Report the requested and the effective backend when a fallback happens.
 
-## CLI, tests, and observability
+## Tests
 
-- Test real CLI parsing and subprocess boundaries.
-- An option is not implemented until it reaches execution layers and manifests.
-- Run focused tests first, then the relevant full suite under `.venv`.
-- Terminal output is not the experiment record.
+- Test real boundaries: backend selection, entry points, plugin loading.
+- An option is not implemented until it changes what the tool computes.
+- Run focused tests first, then the full suite under `.venv`.
 
 ## Pre-handoff checklist
 
@@ -57,5 +57,5 @@ here.
 - [ ] Backend choice and fallback behavior explicit and tested.
 - [ ] No avoidable host/device transfer or Python array loop remains.
 - [ ] Shapes, dtypes, masks, denominators, and NaN semantics tested.
-- [ ] CLI/report/manifest/provenance wiring complete.
+- [ ] Import rules still hold (`tests/rde/test_import_boundaries.py`).
 - [ ] Focused and relevant full tests ran under `.venv`.

@@ -1,78 +1,146 @@
+<p align="center">
+  <img src="docs/assets/rde-logo.jpg" alt="RDE — Representation Discovery Engine" width="100%">
+</p>
+
 # RDE — Representation Discovery Engine
 
-Domain-agnostic experimental-mathematics library for forward discovery and
-reverse synthesis, with optional **HSP** and **TSP** domain adapters.
+RDE is a Python toolbox for finding structure in data: which numbers describe
+an object well, which representation (Fourier, sorted, differenced, a learned
+basis, ...) makes it simple, and which short formula or program explains a
+measured quantity.
 
-This repository is self-contained: it ships the full RDE core (`rde`) and a
-trimmed plugin distribution (`rde-domains`) with no QPFA or quantum-simulation
-dependencies.
+It is a **library of independent tools**, not a fixed method. Each tool takes
+plain arrays (or lists of dicts for tables) and returns plain results. You
+choose the tools and combine them in your own code. Research methods, domain
+code and experiment rules are meant to live on top of it, in your own project.
 
-## Packages
+Nothing in the library is tied to one research area.
 
-| Package | Path | PyPI name (planned) |
-|---------|------|---------------------|
-| Core library | `src/rde/` | `rde` |
-| Domain adapters | `src/rde_domains/` | `rde-domains` |
-
-Core ships two reference toy domains (`synthetic_poly`, `block_separable`).
-Adapters register through the `rde.domains` entry-point group:
-
-- `hsp_functions` — hidden-subgroup function discovery (bounded-query model)
-- `tsp_clustered`, `tsp_uniform_control`, `tsp_circulant_symmetry`,
-  `tsp_cost_landscape`, `tsp_landscape_stats` — Euclidean TSP domains
-
-## Quick start
+## Install
 
 ```bash
 git clone https://github.com/albertnieto/rde.git
 cd rde
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -U pip
-python -m pip install -e .
+.venv/bin/python -m pip install -U pip
+.venv/bin/python -m pip install -e ".[dev]"
+```
 
-# Verify machine profile (Apple Silicon → MLX; Intel Mac → NumPy)
-python -m rde machine-profile --json
+Optional extras:
 
-# List registered domains
-python -m rde list domains
+| Extra | What it adds |
+|---|---|
+| `mlx` | Apple Silicon GPU backend (macOS on arm64 only) |
+| `torch` | PyTorch backend (CUDA, Apple `mps`, or CPU) |
+| `symbolic` | symbolic-regression engines (`pyoperon`, `pysr`) |
+| `dev` | `pytest`, `pytest-xdist`, `ruff`, `coverage` |
 
-# Smoke run (toy domain)
-python -m rde run --domain synthetic_poly --size 4 --n-instances 10 \
-  --indices 0,1,2 --backend numpy --store-root rde_runs
+Example: `pip install -e ".[dev,torch]"`.
 
-# Run tests
-python -m pytest -q tests/rde tests/rde_domains
+## Choosing the array library (backend)
+
+RDE picks the array library by name, in the same way as `qcml`:
+
+```python
+import rde
+
+print(rde.list_backends())       # ['mlx', 'numpy', 'torch', ...]
+rde.set_backend("numpy")         # the default
+b = rde.get_backend()            # an ArrayBackend object
+x = b.asarray([1.0, 2.0, 3.0])
+print(b.to_numpy(b.xp.cumsum(x)))
+```
+
+- `"auto"` means MLX if it works on this machine, otherwise NumPy.
+- The environment variable `RDE_BACKEND` sets the default at start-up.
+- `rde.machine_profile()` tells you what kind of machine this is and which
+  backend is recommended.
+
+### Adding your own backend
+
+Write a subclass of `rde.ArrayBackend`, then either call
+`rde.register_backend(MyBackend)` or announce it from your own package, so it
+is found automatically:
+
+```toml
+# in your package's pyproject.toml
+[project.entry-points."rde.backends"]
+mybackend = "my_package.backend:MyBackend"
+```
+
+This is how a separate (also private) package can add a backend without RDE
+knowing about it.
+
+## The tools
+
+| Package | What it does |
+|---|---|
+| `rde.base` | shared pieces: backends, machine profile, interfaces (`Domain`, `Descriptor`, `Metric`, ...), `Registry`, a generic search-with-holdout engine, NaN-safe statistics, `FeatureTable` |
+| `rde.features` | array in, numbers out: Fourier, spectral, boolean, graph, matrix and other descriptors |
+| `rde.expression` | a small expression language, evaluated in batches on any backend, plus a ranker |
+| `rde.descriptors` | parameterised descriptor templates and their ranking against a target |
+| `rde.stats` | cluster bootstrap, FDR, permutation tests, grouped splits, null baselines, power planning, scaling fits |
+| `rde.representation` | representations as objects, a grammar of transforms, exhaustive search, holdout checks, Pareto ranking, operator transport, exact symbolic proofs |
+| `rde.symbolic` | symbolic regression, genetic programs, Walsh-basis synthesis, scaling-rule fits |
+| `rde.latent` | PCA, autoencoders, manifolds, coordinates, state dynamics, clustering |
+| `rde.recovery` | query-budget recovery programs and their search |
+| `rde.synthesis` | recurrence solving and algorithm-skeleton search |
+| `rde.substrate` | a tiny resource-bounded program machine and program enumeration |
+
+Each package only imports `rde.base` (plus a few listed neighbours), so you can
+use one without the others. A test (`tests/rde/test_import_boundaries.py`)
+keeps it that way.
+
+### A short example
+
+Which representation makes a batch of smooth signals simplest?
+
+```python
+import numpy as np
+from rde.representation import rank_representations
+
+t = np.linspace(0, 1, 16)
+batch = np.stack([np.sin(2 * np.pi * k * t) for k in (1, 2, 3)])
+for cand in rank_representations(batch, n=16)[:3]:
+    print(cand.representation_id, round(cand.complexity, 3), cand.certificate.status)
+```
+
+### A longer example
+
+[`examples/toolbox_tour.py`](examples/toolbox_tour.py) chains five tools on
+one small dataset (noisy sine waves with a hidden signal-to-noise ratio):
+features → statistics with an FDR correction → formula search →
+representation search → PCA. Run it with
+`.venv/bin/python examples/toolbox_tour.py`.
+
+## Domains
+
+A *domain* is a source of problem instances (for example random graphs, or
+functions with hidden structure). Domains implement the `rde.base.Domain`
+interface and can be loaded by name from other packages through the
+`rde.domains` entry-point group (`rde.base.plugins.load_domain_plugin`).
+
+The folder [`examples/`](examples/) holds two full domains, kept outside the
+library on purpose: hidden-subgroup functions (`hsp_functions`) and
+Euclidean TSP (`tsp`). See [`examples/README.md`](examples/README.md).
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest -n auto          # library + examples
+.venv/bin/python -m pytest tests/rde        # library only
+.venv/bin/python -m pytest -m slow          # optional stress tests
 ```
 
 ## Documentation
 
-In-package docs (authoritative for science and engineering contracts):
-
-- [`src/rde/docs/README.md`](src/rde/docs/README.md) — CLI guide
-- [`src/rde/docs/methodology.md`](src/rde/docs/methodology.md) — PZXESO, G0–G5
-- [`src/rde/docs/ARCHITECTURE.md`](src/rde/docs/ARCHITECTURE.md) — pipeline
-- [`src/rde/docs/experiment-playbook.md`](src/rde/docs/experiment-playbook.md)
-
-Agent workflow:
-
-- [`AGENTS.md`](AGENTS.md) — repository agent guide
-- [`CLAUDE.md`](CLAUDE.md) — environment and session policy
-- [`.claude/skills/`](.claude/skills/) — agent skills
-
-## Publishing (PyPI)
-
-Each package has its own `pyproject.toml` under `src/rde/` and
-`src/rde_domains/`. Build and publish independently:
-
-```bash
-cd src/rde && python -m build && python -m twine upload dist/*
-cd ../rde_domains && python -m build && python -m twine upload dist/*
-```
-
-The root `pyproject.toml` is the development umbrella for editable installs
-and CI; it is not the PyPI artifact name.
+- [`docs/design/2026-12-25-toolbox-refactor.md`](docs/design/2026-12-25-toolbox-refactor.md):
+  why the library is organised this way, and the import rules
+- [`docs/theory/`](docs/theory/): notes on representation synthesis
+- [`docs/methodology/`](docs/methodology/): the old research pipeline and its
+  rules (G0–G5 grades, gates, preregistration), kept for a future methodology
+  layer; the code they describe was removed
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE) and per-package LICENSE files.
+MIT — see [`LICENSE`](LICENSE).

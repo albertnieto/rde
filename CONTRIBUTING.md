@@ -4,39 +4,31 @@
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -U pip
-python -m pip install -e ".[dev]"
-python -m rde machine-profile --json
+.venv/bin/python -m pip install -U pip
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -c "import rde; print(rde.machine_profile())"
 ```
 
-## Tests
+## Tests and lint
 
 ```bash
-python -m pytest tests/rde tests/rde_domains -q
-python -m pytest tests/rde -m slow   # optional stress tests
+.venv/bin/python -m pytest -n auto          # library + examples
+.venv/bin/python -m pytest -m slow          # optional stress tests
+.venv/bin/ruff check .
 ```
 
-## Packages
+## Adding code
 
-- **rde** — `src/rde/` (core library)
-- **rde-domains** — `src/rde_domains/` (HSP + TSP plugins)
+- A new tool goes in the package that fits, or a new package under `src/rde/`.
+  A new package, or a new import between packages, needs an update to the
+  table in `tests/rde/test_import_boundaries.py` and in
+  `docs/design/2026-12-25-toolbox-refactor.md`.
+- Domain-specific code goes in your own project or in `examples/`, never in
+  `src/rde/`.
 
-Build for PyPI from each package directory:
+## Build
 
 ```bash
-cd src/rde && python -m pip install build && python -m build
-cd ../rde_domains && python -m pip install build && python -m build
+.venv/bin/python -m pip install build
+.venv/bin/python -m build
 ```
-
-## Agent workflow
-
-Read `AGENTS.md` and `CLAUDE.md` before making changes. Skills live under
-`.claude/skills/`.
-
-## Code style
-
-- Python 3.10+
-- Line length 100 (ruff)
-- Optimization-first for new hot paths
-- Regression test with every behavior change

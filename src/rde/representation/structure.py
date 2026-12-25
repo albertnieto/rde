@@ -28,12 +28,10 @@ than a fabricated one — see each function's docstring:
 
 - `check_conservation` — is a matrix batch invariant under simultaneous
   row/column permutation by every element of a group action? Generalizes
-  `rde_domains.tsp.circulant.circulant_deviation`'s cyclic-shift projection
-  (the domain-side function this was built to be verified against, kept out
-  of core per the domain-plugin boundary) to an arbitrary permutation group,
-  defaulting to the cyclic group `Z_n` — the concrete case a genuinely
-  circulant TSP distance matrix instantiates: `D` is exactly conserved
-  (unchanged) under simultaneous cyclic row/column shift.
+  a cyclic-shift (circulant) projection to an arbitrary permutation group,
+  defaulting to the cyclic group `Z_n` — the concrete case a circulant
+  matrix instantiates: it is exactly conserved (unchanged) under
+  simultaneous cyclic row/column shift.
 - `check_duality` — does a named grammar representation diagonalize an
   operator, i.e. is its carrier the operator's eigenbasis? Reuses
   `operator.py`'s already-verified machinery (`linear_probe_matrices`,
@@ -42,8 +40,7 @@ than a fabricated one — see each function's docstring:
   `rank_by_diagonalization`'s full-grammar ranking. The concrete instance:
   `dft_full` is dual to any circulant operator (textbook fact, already
   verified in `operator.py` against a random circulant test matrix); this
-  makes the same check reusable against real data, e.g. a genuinely
-  circulant TSP distance matrix.
+  makes the same check reusable against real data.
 
 The remaining vocabulary (compositionality, degeneracy, topology,
 correlation, entanglement) is still NOT implemented — this package has no
@@ -184,9 +181,8 @@ def _cyclic_group_permutations(n: int) -> list[np.ndarray]:
 
 def _group_orbit_average(matrix_batch: np.ndarray, permutations: Sequence[np.ndarray]) -> np.ndarray:
     """Average of `M[p][:, p]` over every `p` in `permutations` — the projection onto the
-    subspace of matrices exactly invariant under this group action (generalizes
-    `rde_domains.tsp.circulant._circulant_projection`'s cyclic-shift-only version to an
-    arbitrary permutation group).
+    subspace of matrices exactly invariant under this group action (generalizes the
+    cyclic-shift-only circulant projection to an arbitrary permutation group).
     """
     acc = np.zeros_like(matrix_batch, dtype=float)
     for p in permutations:
@@ -210,14 +206,12 @@ def check_conservation(
     `M[p][:, p]` (simultaneous row/column permutation). Defaults to the full cyclic
     group `Z_n` -- the concrete case this was built to be checkable against: a
     genuinely circulant matrix is *exactly* unchanged by simultaneous cyclic
-    row/column shift (`M[p][:, p] == M` for every rotation `p`), the same invariant
-    `rde_domains.tsp.circulant.circulant_deviation` measures for real TSP distance
-    matrices (`deviation_threshold=0.0` and the default cyclic-group permutations
-    reduce this function to exactly that formula -- verified in
-    `tests/rde_domains/test_tsp_circulant_structure.py` against real domain-generated
-    `D` matrices, both the exactly-circulant case (`holds=True`, score `~0`) and the
-    symmetry-broken case (`holds=False`, score growing with the perturbation), not
-    fabricated data). Left `None`, works for *any* supplied permutation group, not
+    row/column shift (`M[p][:, p] == M` for every rotation `p`), the invariant
+    a circulant-deviation score measures (`deviation_threshold=0.0` and the
+    default cyclic-group permutations reduce this function to exactly that
+    formula; an example test checks it on circulant
+    distance matrices, both exactly circulant (`holds=True`, score `~0`) and
+    symmetry-broken (`holds=False`, score growing with the perturbation)). Left `None`, works for *any* supplied permutation group, not
     only cyclic shifts, since "conserved under a group action" is the actual
     structural claim, not shift-invariance specifically.
     """
@@ -257,9 +251,7 @@ def check_duality(
     `operator.py` against a random circulant test matrix
     (`off_diagonal_energy` ~1e-16 for `dft_full`). This function makes that same
     check reusable against any operator batch — including real near-circulant
-    data, e.g. `rde_domains.tsp.circulant`'s genuinely circulant TSP distance
-    matrices (verified in `tests/rde_domains/test_tsp_circulant_structure.py`,
-    not fabricated).
+    data such as circulant distance matrices.
 
     Reuses `operator.py`'s probing/transport machinery for one specific,
     named claim ("is `dual_representation_id` dual to this operator") rather

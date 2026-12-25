@@ -93,7 +93,6 @@ def test_rank_representations_chain_max_depth_none_matches_flat_grammar_default(
 
 
 def test_rank_representations_chain_max_depth_includes_composed_chains():
-    rng = np.random.default_rng(1)
     n = 16
     seg1 = np.linspace(0.0, 5.0, 9)
     seg2 = np.linspace(5.2, 20.0, 7)

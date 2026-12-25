@@ -18,7 +18,7 @@ picking a family and hand-fitting a program to it.
 
 `search_recovery_chains`'s verify-on-discovery/drop/verify-on-confirmatory/
 drop/rank-by-confirmatory shape is implemented via
-`rde.search.holdout_search.search_with_holdout` — the same generic engine
+`rde.base.search.search_with_holdout` — the same generic engine
 `rde.representation.program_search.search_chains` uses for a completely
 different candidate type, since both independently converged on the
 identical discipline.
@@ -31,7 +31,7 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from rde.core.protocols import RecoveryDomain
+from rde.base.interfaces import RecoveryDomain
 from rde.recovery.programs import (
     BAGS,
     POSTS,
@@ -42,7 +42,7 @@ from rde.recovery.programs import (
     enumerate_recovery_programs,
 )
 from rde.recovery.search import evaluate_protocols
-from rde.search import VerifyResult, search_with_holdout
+from rde.base.search import VerifyResult, search_with_holdout
 
 
 def _encoder_key(protocol: Any) -> tuple[str, Any]:

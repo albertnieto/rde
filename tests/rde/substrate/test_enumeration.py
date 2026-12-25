@@ -7,7 +7,7 @@ import pytest
 from rde.substrate.enumeration import enumerate_programs
 from rde.substrate.program import Instruction, Program
 from rde.substrate.vm import execute
-from rde.testing.vm_toy import make_batches, rediscover_offset
+from tests.rde.vm_toy import make_batches, rediscover_offset
 
 
 def test_rejects_non_positive_max_length():

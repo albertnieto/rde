@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from rde.core.instance import InstanceRecord
-from rde.core.protocols import SimpleFamilySlice
-from rde.features.numeric import safe_kurtosis, safe_skew
+from rde.base.interfaces import InstanceRecord
+from rde.base.interfaces import SimpleFamilySlice
+from rde.base.numeric import safe_kurtosis, safe_skew
 
 
 def shannon_entropy_histogram(values: np.ndarray, bins: int = 32) -> float:

@@ -8,7 +8,7 @@ from typing import Any, Callable, Sequence
 
 import numpy as np
 
-from rde.core.protocols import RecoveryDomain, RecoveryProtocol
+from rde.base.interfaces import RecoveryDomain, RecoveryProtocol
 
 
 @dataclass(frozen=True)

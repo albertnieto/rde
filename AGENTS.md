@@ -1,25 +1,18 @@
 # RDE repository agent guide
 
-Self-contained open-source distribution of the Representation Discovery Engine
-(RDE) core and HSP/TSP domain adapters. No QPFA, QUBO-codesign, or quantum
-simulation code lives in this repository.
+RDE is a universal toolbox library for representation discovery and
+experimental mathematics. See [`README.md`](README.md) for the tools and
+[`docs/design/2026-12-25-toolbox-refactor.md`](docs/design/2026-12-25-toolbox-refactor.md)
+for the layout and import rules.
 
-## Package layout
+## Layout
 
-- [`src/rde/`](src/rde/) — domain-agnostic core (`rde` on PyPI)
-- [`src/rde_domains/`](src/rde_domains/) — HSP + TSP plugins (`rde-domains` on PyPI)
-
-Read the in-package docs before changing science or pipeline behavior:
-
-- [`src/rde/docs/methodology.md`](src/rde/docs/methodology.md) — PZXESO, G0–G5
-- [`src/rde/docs/ARCHITECTURE.md`](src/rde/docs/ARCHITECTURE.md) — pipeline
-- [`src/rde/docs/experiment-playbook.md`](src/rde/docs/experiment-playbook.md)
-- [`src/rde/docs/README.md`](src/rde/docs/README.md) — CLI
-
-## Test boundary
-
-- `tests/rde/` — core-only; must not import `rde_domains`
-- `tests/rde_domains/` — HSP/TSP adapter tests
+- [`src/rde/`](src/rde/) — the library (`rde` on PyPI); `rde.base` plus
+  independent tool packages
+- [`examples/`](examples/) — HSP and TSP domains with their tests; not installed
+- [`tests/rde/`](tests/rde/) — library tests, one folder per package; never
+  import the examples
+- [`docs/`](docs/) — design notes, theory notes, and the archived methodology
 
 ## Environment
 
@@ -29,28 +22,22 @@ Read the in-package docs before changing science or pipeline behavior:
 - Session start:
 
   ```bash
-  .venv/bin/python3 -m rde machine-profile --json
+  .venv/bin/python3 -c "import rde; print(rde.machine_profile())"
   ```
 
   Bind backend claims to `profile_id`: MLX on `apple_silicon_mac`, NumPy on
   `intel_mac`.
 
-## Implementation bar
+## Rules
 
-- New hot paths: vectorize, batch, cache shared primitives, MLX on Apple Silicon
-- NumPy parity tests for every fast path; record requested/effective backend
+- The library stays neutral: no domain, methodology or private-package code
+  or imports in `src/rde/`
+- New packages or new cross-package imports: update
+  `tests/rde/test_import_boundaries.py` and the design doc together
+- New hot paths: vectorize, batch, cache shared work, MLX on Apple Silicon;
+  NumPy parity tests for every fast path
 - Mask non-finite data, guard denominators, preserve `NaN` for undefined stats
-- Test CLI, manifest, resume, and plugin entry-point boundaries
-- Non-trivial runs need live progress (work counter + elapsed + ETA) and durable
-  logs; `NullProgress()` is the explicit silence opt-out
-- Real experiments need `DomainContract`, leak audit, held-out families,
-  discovery loop, `assess_outcome`, preregistered decision rule, and stop rule
-
-## Research scope
-
-RDE is a conjecture factory, not a theorem prover. G4/G5 results are scoped to
-the declared generator family, resource budget, and validation stage. Do not
-generalize finite-size search outcomes to universal claims.
+- Do not generalize finite-size search outcomes to universal claims
 
 For recurring engineering corrections see
 [`docs/engineering/agent-correction-playbook.md`](docs/engineering/agent-correction-playbook.md).

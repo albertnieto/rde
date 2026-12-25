@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 import networkx as nx
 
-from rde.core.instance import InstanceRecord
-from rde.core.protocols import SimpleFamilySlice
-from rde.features.numeric import safe_pearson_r
+from rde.base.interfaces import InstanceRecord
+from rde.base.interfaces import SimpleFamilySlice
+from rde.base.numeric import safe_pearson_r
 
 
 def adjacency_from_matrix(matrix: np.ndarray, *, absolute: bool = True) -> np.ndarray:

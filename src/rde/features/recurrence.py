@@ -1,4 +1,4 @@
-"""Recurrence-order proxies with v0.3 identification gates."""
+"""Recurrence-order estimates, with a check of when the estimate can be trusted."""
 
 from __future__ import annotations
 

@@ -95,18 +95,18 @@ def torch_device_for_backend(backend: str, *, strict: bool = False) -> str:
             if torch.backends.mps.is_available():
                 return "mps"
             if strict:
-                from rde.backends.resolve import GpuBackendError
+                from rde.base.machine import GpuBackendError
 
                 raise GpuBackendError("torch_mps requested but PyTorch MPS is unavailable")
         except ImportError as exc:
             if strict:
-                from rde.backends.resolve import GpuBackendError
+                from rde.base.machine import GpuBackendError
 
                 raise GpuBackendError("torch_mps requested but torch is not installed") from exc
     if strict and key == "torch_mps":
-        from rde.backends.resolve import GpuBackendError
+        from rde.base.machine import GpuBackendError
 
-        raise GpuBackendError(f"torch_mps requested but PyTorch MPS/CUDA is unavailable")
+        raise GpuBackendError("torch_mps requested but PyTorch MPS/CUDA is unavailable")
     return "cpu"
 
 
@@ -115,10 +115,10 @@ def evaluate_to_numpy(expr: Expr, env: dict[str, np.ndarray], *, backend: str = 
         from rde.expression.evaluate import evaluate_expr
 
         return evaluate_expr(expr, env)
-    from rde.backends.torch_mps_backend import _as_numpy
+    from rde.base.machine import torch_to_numpy
     from rde.expression.torch_eval import evaluate_expr_torch, numpy_env_to_torch, torch_device_for_backend
 
     device = torch_device_for_backend(backend)
     tenv = numpy_env_to_torch(env, device=device)
     out = evaluate_expr_torch(expr, tenv)
-    return _as_numpy(out)
+    return torch_to_numpy(out)

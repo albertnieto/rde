@@ -16,9 +16,8 @@ would just re-derive facts this package's grammar (`dft_full`, `dct`, ...)
 already establishes via `equivalence_types.check_linear_isomorphism`. Instead:
 
 `X = C \\ {0}` (the standard/Euclidean topology), `G = Z_n` acting by
-multiplication by n-th roots of unity -- the same rotation group
-`rde_domains.tsp.circulant`'s `_points_on_circle` already uses to plant
-circulant symmetry (`theta = 2*pi*k/n`), and the continuous analogue of
+multiplication by n-th roots of unity -- the rotation group
+that places points evenly on a circle (`theta = 2*pi*k/n`), and the continuous analogue of
 `structure._cyclic_group_permutations`'s discrete index-permutation action.
 The claim: the map induced by `f(z) = z**n` on the orbit space `X/G` is a
 homeomorphism onto `X`. This is a genuine textbook fact (a finite branched
@@ -42,7 +41,7 @@ maintain between numeric and formal evidence:
   rather than hidden).
 
 Not done here, and not implied by this result: homeomorphism checking for
-the actual `tsp_circulant_symmetry` distance-matrix orbit space (a discrete
+the orbit space of circulant distance matrices (a discrete
 permutation group acting on `R^{n x n}`, not a continuous rotation acting on
 `C`) is a harder, separate case and remains future work.
 """

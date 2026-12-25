@@ -35,8 +35,7 @@ columns (QR of a Gaussian draw, `loading_seed=0xA6ADE`), `z ~ N(0, I_3)` --
 an exact rank-3 Gaussian factor model no fixed analytic basis (`dft`, `dct`,
 ...) has any structural relationship to, since `A`'s column space is random.
 `train_seed=0`, `holdout_seed=1`, `500` samples each, `margin_threshold=0.5`.
-One run, no re-rolling to fish for a better margin -- same discipline
-`rde_domains.hsp_functions.preregistered_experiment` already holds itself to.
+One run, no re-rolling to fish for a better margin -- fixed in advance.
 
 **Actual result** (verified before being written here): KLT reaches holdout
 complexity `3.0` (exactly `k`, the true subspace dimension) against `dft`'s

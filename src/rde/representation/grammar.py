@@ -1,6 +1,6 @@
 """Representation grammar: a fixed set of composable batched primitives.
 
-Phase 3 of the representation-discovery roadmap. Each primitive is a
+Each primitive is a
 `Representation` whose `encode`/`decode` operate on a whole batch `(B, N)`
 in one backend call (see `array_backend.py`) — building a grammar entry
 never loops over samples or coefficients.

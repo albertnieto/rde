@@ -1,6 +1,6 @@
 ---
 name: dev-machine-profile
-description: Run at the start of every RDE session before backend, GPU, MLX, workers, or performance claims. Detects Apple Silicon vs Intel Mac via rde machine-profile.
+description: Run at the start of every RDE session before backend, GPU, MLX, workers, or performance claims. Detects Apple Silicon vs Intel Mac via rde.machine_profile().
 ---
 
 # Dev machine profile (session bootstrap)
@@ -8,7 +8,7 @@ description: Run at the start of every RDE session before backend, GPU, MLX, wor
 ## When to use
 
 **First executable step** in any new agent session when work may touch RDE
-backends, experiment runtime, or performance.
+backends or performance.
 
 Do **not** infer the machine from docs or conversation — detect every session.
 
@@ -17,7 +17,7 @@ Do **not** infer the machine from docs or conversation — detect every session.
 From repo root:
 
 ```bash
-.venv/bin/python3 -m rde machine-profile --json
+.venv/bin/python3 -c "import rde; print(rde.machine_profile())"
 ```
 
 ## Interpretation
@@ -26,12 +26,13 @@ From repo root:
 |---|---|---|
 | `apple_silicon_mac` | arm64 + Metal | `mlx` or `auto` |
 | `intel_mac` | x86_64 | `numpy` |
-| `other` | non-mac / unknown | follow JSON |
+| `linux` | Linux | `numpy` (or `torch` with CUDA) |
+| `windows` / `other` | other | follow `recommended_backend` |
 
 ## Hard rules
 
 1. Never claim MLX unavailable on `apple_silicon_mac` with `mlx_usable: true`
    without re-running the command.
-2. Never default to `--backend numpy` on Apple Silicon unless benchmarking CPU
+2. Never default to `rde.set_backend("numpy")` on Apple Silicon unless benchmarking CPU
    reference or Metal is actually unavailable.
 3. If sandbox blocks Metal on arm64, re-run outside sandbox before concluding.

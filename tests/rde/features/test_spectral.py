@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from rde.features.spectral import descriptor, effective_rank
-from rde.core.instance import InstanceRecord
+from rde.base.interfaces import InstanceRecord
 
 
 def _inst() -> InstanceRecord:

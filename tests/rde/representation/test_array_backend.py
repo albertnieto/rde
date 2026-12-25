@@ -1,7 +1,7 @@
 """Tests for the dual-backend (NumPy/MLX) batched array kernels.
 
 NumPy is exercised fully here (every machine). MLX kernels are exercised
-only when `rde.backends.mlx_usable()` is true, matching the existing
+only when `rde.base.machine.mlx_usable()` is true, matching the existing
 `tests/rde/runtime/test_performance.py` convention — skipped, not faked,
 on hardware without Metal GPU access.
 """
@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from rde.backends import mlx_usable
+from rde.base.machine import mlx_usable
 from rde.representation.array_backend import MlxSearchBackend, NumpySearchBackend, get_array_backend
 
 NP = NumpySearchBackend()
@@ -258,3 +258,21 @@ class TestMlxSearchBackendParity:
 
     def test_get_array_backend_auto_prefers_mlx(self):
         assert get_array_backend().name == "mlx"
+
+
+def test_get_array_backend_follows_library_default():
+    import pytest
+
+    import rde
+    from rde.representation.array_backend import NumpySearchBackend, get_array_backend
+
+    previous = rde.current_backend()
+    try:
+        rde.set_backend("numpy")
+        assert isinstance(get_array_backend(), NumpySearchBackend)
+        rde.set_backend("torch")
+        with pytest.raises(ValueError, match="numpy"):
+            get_array_backend()
+        assert isinstance(get_array_backend("numpy"), NumpySearchBackend)
+    finally:
+        rde.set_backend(previous)

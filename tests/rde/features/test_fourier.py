@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from rde.features.fourier import descriptor, walsh_hadamard, walsh_hadamard_batch
-from rde.core.instance import InstanceRecord
+from rde.base.interfaces import InstanceRecord
 
 
 def _inst() -> InstanceRecord:

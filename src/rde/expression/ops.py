@@ -1,4 +1,4 @@
-"""Expression operator registry (Phase 3 DSL)."""
+"""Operators the expression language knows."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """Representation search: rank the grammar's primitives for one batch of data.
 
-Phase 3 of the representation-discovery roadmap. This is exhaustive
+This is exhaustive
 evaluation, not beam/evolutionary search, by design: `grammar.py` ships six
 primitives, all sharing one object type, so evaluating every primitive
 once is already optimal — a heuristic search algorithm over six items would

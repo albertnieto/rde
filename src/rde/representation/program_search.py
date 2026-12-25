@@ -43,11 +43,11 @@ never train complexity — the same design choice `holdout.py`'s
 the training-set score.
 
 `search_chains`'s verify-on-train/drop/verify-on-holdout/drop/rank-by-holdout
-shape is implemented via `rde.search.holdout_search.search_with_holdout` —
+shape is implemented via `rde.base.search.search_with_holdout` —
 `rde.recovery.search_space.search_recovery_chains` independently converged
 on the identical shape for a completely different candidate type
 (`RecoveryProtocol` chains, not `Representation` chains), which is why that
-shape now lives in `rde.search` rather than being reimplemented per module.
+shape now lives in `rde.base.search` rather than being reimplemented per module.
 """
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ from rde.representation.grammar import build_primitive_representations
 from rde.representation.grammar import primitive_names as _grammar_primitive_names
 from rde.representation.layered import _STAGE2_BUILDERS, compose_layers
 from rde.representation.representation import Representation
-from rde.search import VerifyResult, search_with_holdout
+from rde.base.search import VerifyResult, search_with_holdout
 
 
 def atomic_registry(
