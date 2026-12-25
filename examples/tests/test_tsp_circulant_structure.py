@@ -31,14 +31,17 @@ def test_check_conservation_holds_for_exactly_circulant_tsp_distance_matrix():
 def test_check_conservation_score_matches_domains_own_circulant_deviation():
     # check_conservation's default (cyclic-group permutations) is a direct
     # generalization of circulant_deviation's formula -- for the exact
-    # cyclic-shift case they must agree bit-for-bit, not just "both small".
+    # cyclic-shift case they must give the same number, not just "both small".
+    # They sum in a different order, so the last bit can differ between BLAS
+    # builds (seen on macOS Accelerate); 1e-12 relative still rules out any
+    # real difference in the formula.
     dom = TspCirculantSymmetryDomain(max_symmetry_break=0.6)
     insts = dom.generate(n=6, size=8, seed=2)
     for inst in insts:
         d = np.asarray(inst.params["D"], dtype=float)
         domain_deviation = circulant_deviation(d)
         claim = check_conservation(d[None, :, :])
-        assert claim.score == domain_deviation
+        assert claim.score == pytest.approx(domain_deviation, rel=1e-12, abs=1e-15)
 
 
 def test_check_conservation_fails_for_visibly_symmetry_broken_instances():
