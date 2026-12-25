@@ -1,4 +1,7 @@
-"""Protocol-search campaign: one tape per instance, score the full catalog.
+"""HSP protocol-search campaign: one tape per instance, score the full catalog.
+
+The family names and the pass rules below are specific to the HSP example;
+the general recovery tools live in ``rde.recovery``.
 
 Discovery uses even seeds; confirmatory uses odd seeds. The search never
 peeks at planted K inside an extractor.
@@ -12,12 +15,26 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
-from rde.recovery.programs import (
-    DISCOVERY_FAMILIES,
-    PIPELINE_PROTOCOL_BY_FAMILY,
-    TEXTBOOK_PROTOCOL_IDS,
-)
 from rde.recovery.search import RecoveryRow
+
+#: The textbook extractor expected to solve each known family.
+PIPELINE_PROTOCOL_BY_FAMILY = {
+    "simon": "xor_collision_mode",
+    "shor_cyclic": "additive_gcd",
+    "dihedral_kuperberg": "additive_sum_mode",
+}
+
+TEXTBOOK_PROTOCOL_IDS = frozenset(PIPELINE_PROTOCOL_BY_FAMILY.values())
+
+DISCOVERY_FAMILIES = (
+    "heisenberg_noncentral",
+    "quaternion_coset",
+    "abelian_dihedral_blend",
+    "multiplicative_fold",
+)
+PIPELINE_FAMILIES = ("simon", "shor_cyclic", "dihedral_kuperberg")
+CONTROL_FAMILY = "generic_random_control"
+ALL_CAMPAIGN_FAMILIES = PIPELINE_FAMILIES + DISCOVERY_FAMILIES + (CONTROL_FAMILY,)
 
 PIPELINE_MIN_RECALL = 0.80
 DISCOVERY_MIN_RECALL = 0.80

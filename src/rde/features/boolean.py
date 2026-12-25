@@ -6,19 +6,21 @@ Two tiers:
   random sample of oracle query pairs and a poly(n)-sized sample of
   candidate difference values -- never from the full 2^n table. This is
   the tier a genuine query-limited discovery campaign is allowed to use as
-  a predictor. Keys under ``hsp_sample.*``.
+  a predictor. Keys under ``boolean_sample.*`` by default.
 - **Full-table (oracle-only, exponential cost, audit/calibration use
   only).** Exact Walsh-Hadamard spectrum of a full 0/1-valued
   difference/autocorrelation table, exact algebraic degree via the
-  Mobius/Zhegalkin transform. Gated to small n by the caller (mirrors this
-  project's existing ``max_bruteforce_n`` convention). Keys under
-  ``hsp_oracle.*``.
+  Mobius/Zhegalkin transform. Gated to small n by the caller (see
+  ``rde.base.interfaces.validate_bruteforce_size``). Keys under
+  ``boolean_oracle.*`` by default.
+
+Both functions take a ``prefix`` argument so callers can choose their own
+key names.
 
 Both tiers reuse `rde.features.fourier.walsh_hadamard` as the underlying
 fast transform rather than reimplementing it. The bounded-query / full-table
-split is not optional: it is the precondition every known exponential
-HSP-style separation depends on, and predictor-eligible descriptors must
-never leak the full-table tier.
+split is not optional: query-complexity separations depend on it, and
+predictor-eligible descriptors must never leak the full-table tier.
 """
 
 from __future__ import annotations
@@ -64,7 +66,12 @@ def exact_algebraic_degree(table01: np.ndarray) -> int:
     return int(popcounts.max())
 
 
-def exact_spectral_descriptors(diff_table01: np.ndarray, name: str = "diff") -> dict[str, float]:
+def exact_spectral_descriptors(
+    diff_table01: np.ndarray,
+    name: str = "diff",
+    *,
+    prefix: str = "boolean_oracle",
+) -> dict[str, float]:
     """Exact Walsh spectrum of a full 0/1-valued difference/autocorrelation table.
 
     ``diff_table01[d]`` should be an exact collision-indicator value (in
@@ -80,7 +87,7 @@ def exact_spectral_descriptors(diff_table01: np.ndarray, name: str = "diff") -> 
     coeffs = walsh_hadamard(pm1)
     abs_c = np.abs(coeffs)
     total = float(np.sum(abs_c))
-    p = f"hsp_oracle.{name}"
+    p = f"{prefix}.{name}"
     n_bits = int(np.log2(n))
     if total <= 0:
         return {f"{p}.sparsity": 1.0, f"{p}.max_coeff_normalized": 0.0}
@@ -94,7 +101,12 @@ def exact_spectral_descriptors(diff_table01: np.ndarray, name: str = "diff") -> 
     }
 
 
-def sample_difference_profile(diff_estimates: dict[int, float], name: str = "diff") -> dict[str, float]:
+def sample_difference_profile(
+    diff_estimates: dict[int, float],
+    name: str = "diff",
+    *,
+    prefix: str = "boolean_sample",
+) -> dict[str, float]:
     """Bounded-query (predictor-eligible) descriptors of a sampled difference profile.
 
     ``diff_estimates`` maps a small number (poly(n_bits)) of candidate
@@ -112,7 +124,7 @@ def sample_difference_profile(diff_estimates: dict[int, float], name: str = "dif
     probs = g / total
     entropy = float(-np.sum(probs * np.log2(probs)))
     max_entropy = float(np.log2(g.size)) if g.size > 1 else 1.0
-    p = f"hsp_sample.{name}"
+    p = f"{prefix}.{name}"
     return {
         f"{p}.mean_collision_prob": float(np.mean(g)),
         f"{p}.max_collision_prob": float(np.max(g)),

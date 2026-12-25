@@ -1,9 +1,9 @@
-"""Family-agnostic collision extractors (ALGO-063).
+"""Family-agnostic collision extractors.
 
 Each extractor sees only a ``QueryTape``. Returning ``None`` is abstain.
-These are the classical post-processing moves of Simon / period-finding /
-dihedral pairing, written without those names so a recovery matrix can
-show which move actually recovers which planted secret.
+They are classical collision post-processing moves (XOR differences,
+additive sums, gcd of differences), so a recovery matrix can show which
+move actually recovers which planted secret.
 """
 
 from __future__ import annotations

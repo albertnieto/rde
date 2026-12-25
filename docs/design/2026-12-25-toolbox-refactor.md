@@ -126,3 +126,10 @@ small helpers end up, as long as the import table holds and the tests pass.
 - The HSP example's preregistered check read its family list from a shared
   constant that grew later, so it no longer reproduced its recorded result.
   The original six families are now pinned in that module.
+- Follow-up: `recovery/campaign.py` (HSP family names, fixed sizes, verdicts)
+  and the HSP family lists in `recovery/programs.py` moved to
+  `examples/hsp_functions/protocol_campaign.py`. `features.boolean` keys now
+  default to `boolean_sample.*` / `boolean_oracle.*` with a `prefix`
+  argument (the HSP example passes `hsp_sample` / `hsp_oracle`). A test in
+  `tests/rde/test_import_boundaries.py` now fails if domain-specific words
+  (HSP, TSP, QPFA, QUBO, family names) appear anywhere in `src/rde/`.

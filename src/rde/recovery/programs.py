@@ -1,4 +1,4 @@
-"""Enumerated collision-algebra programs for Mode 2 HSP recovery search.
+"""Enumerated collision-algebra programs for query-tape recovery search.
 
 Most programs here are a (bag, reducer, post) triple on colliding query
 pairs; `GroupClosureProgram` reads collision-group membership directly
@@ -7,9 +7,8 @@ program (see `rde.recovery.search_space` for the depth-2 search that builds
 and scores those pairings). None of these names a group family -- what
 family a given program or pair happens to solve is found by a
 discovery/confirmatory split, not designed in by picking a
-family and hand-fitting a class to it. Finding ``xor_mode_high_half`` on
-Heisenberg is a lead about this bit embedding, not an automatic new quantum
-algorithm.
+family and hand-fitting a class to it. A program that works on one family is
+a lead about that encoding, not a general algorithm.
 """
 
 from __future__ import annotations
@@ -332,22 +331,3 @@ def enumerate_recovery_programs() -> tuple[object, ...]:
 
 def default_pipeline_extractors() -> tuple[object, ...]:
     return (XorCollisionExtractor(), AdditiveSumExtractor(), AdditiveGcdExtractor())
-
-
-PIPELINE_PROTOCOL_BY_FAMILY = {
-    "simon": "xor_collision_mode",
-    "shor_cyclic": "additive_gcd",
-    "dihedral_kuperberg": "additive_sum_mode",
-}
-
-TEXTBOOK_PROTOCOL_IDS = frozenset(PIPELINE_PROTOCOL_BY_FAMILY.values())
-
-DISCOVERY_FAMILIES = (
-    "heisenberg_noncentral",
-    "quaternion_coset",
-    "abelian_dihedral_blend",
-    "multiplicative_fold",
-)
-PIPELINE_FAMILIES = ("simon", "shor_cyclic", "dihedral_kuperberg")
-CONTROL_FAMILY = "generic_random_control"
-ALL_CAMPAIGN_FAMILIES = PIPELINE_FAMILIES + DISCOVERY_FAMILIES + (CONTROL_FAMILY,)

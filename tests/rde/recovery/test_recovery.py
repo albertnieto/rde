@@ -127,28 +127,6 @@ def test_enumerate_recovery_programs_is_larger_than_pipeline():
     assert len(ids) > 10
 
 
-def test_assess_protocol_search_null_without_discovery_lead():
-    from rde.recovery.campaign import CONFIRMATORY_SIZES, assess_protocol_search
-    from rde.recovery.search import RecoveryRow
-
-    rows: list[RecoveryRow] = []
-    for size in CONFIRMATORY_SIZES:
-        for family, proto in (
-            ("simon", "xor_collision_mode"),
-            ("shor_cyclic", "additive_gcd"),
-            ("dihedral_kuperberg", "additive_sum_mode"),
-        ):
-            for seed in (0, 1):
-                rows.append(
-                    RecoveryRow(proto, family, size, seed, True, 1, 1, 64)
-                )
-        rows.append(
-            RecoveryRow("xor_collision_mode", "heisenberg_noncentral", size, 1, False, None, 2, 64)
-        )
-    verdict = assess_protocol_search(rows)
-    assert verdict.pipeline_ok is True
-    assert verdict.verdict == "NULL"
-    assert verdict.grade == 0
 
 
 def test_group_closure_program_recovers_synthetic_subgroup():

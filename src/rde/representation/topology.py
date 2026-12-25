@@ -41,7 +41,7 @@ maintain between numeric and formal evidence:
   rather than hidden).
 
 Not done here, and not implied by this result: homeomorphism checking for
-the actual `tsp_circulant_symmetry` distance-matrix orbit space (a discrete
+the orbit space of circulant distance matrices (a discrete
 permutation group acting on `R^{n x n}`, not a continuous rotation acting on
 `C`) is a harder, separate case and remains future work.
 """

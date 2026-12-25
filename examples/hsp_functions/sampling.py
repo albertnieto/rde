@@ -155,7 +155,7 @@ def bounded_query_descriptors(
 
     if diff_estimates is None:
         diff_estimates = sample_difference_estimates(inst, rng)
-    out.update(boolean_features.sample_difference_profile(diff_estimates, name=name))
+    out.update(boolean_features.sample_difference_profile(diff_estimates, name=name, prefix="hsp_sample"))
     out[f"{p}.difference_profile_query_cost"] = float(len(diff_estimates) * max(8, 2 * inst.n_bits))
 
     # The summary stats above (entropy/concentration/mean/max) are
@@ -190,4 +190,4 @@ def exact_oracle_audit_descriptors(inst: FunctionInstance, name: str = "f") -> d
     for d in range(x_size):
         shifted = labels[np.arange(x_size) ^ d]
         diff_table[d] = float(np.mean(labels == shifted))
-    return boolean_features.exact_spectral_descriptors(diff_table, name=name)
+    return boolean_features.exact_spectral_descriptors(diff_table, name=name, prefix="hsp_oracle")

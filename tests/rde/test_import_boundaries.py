@@ -78,3 +78,33 @@ def test_core_tests_do_not_import_examples():
             if module.split(".")[0] in {"hsp_functions", "tsp", "examples", "rde_domains"}:
                 violations.append(f"{py_file.relative_to(ROOT)}:{lineno} imports {module}")
     assert violations == [], "\n".join(violations)
+
+
+# Words that tie the library to one research area. Matched case-insensitively
+# on whole words in every library file (code, comments and docstrings).
+DOMAIN_WORDS = (
+    "hsp",
+    "tsp",
+    "qpfa",
+    "qubo",
+    "coined",
+    "simon",
+    "shor",
+    "kuperberg",
+    "heisenberg",
+    "dihedral",
+    "quaternion",
+)
+
+
+def test_library_has_no_domain_specific_wording():
+    import re
+
+    pattern = re.compile(r"\b(" + "|".join(DOMAIN_WORDS) + r")(_\w+)?\b", re.IGNORECASE)
+    hits: list[str] = []
+    for py_file in sorted(SRC.rglob("*.py")):
+        for lineno, line in enumerate(py_file.read_text(encoding="utf-8").splitlines(), 1):
+            match = pattern.search(line)
+            if match:
+                hits.append(f"{py_file.relative_to(ROOT)}:{lineno}: {match.group(0)}")
+    assert hits == [], "domain-specific wording in the library:\n" + "\n".join(hits)

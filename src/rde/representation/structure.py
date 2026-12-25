@@ -29,9 +29,9 @@ than a fabricated one — see each function's docstring:
 - `check_conservation` — is a matrix batch invariant under simultaneous
   row/column permutation by every element of a group action? Generalizes
   a cyclic-shift (circulant) projection to an arbitrary permutation group,
-  defaulting to the cyclic group `Z_n` — the concrete case a genuinely
-  circulant TSP distance matrix instantiates: `D` is exactly conserved
-  (unchanged) under simultaneous cyclic row/column shift.
+  defaulting to the cyclic group `Z_n` — the concrete case a circulant
+  matrix instantiates: it is exactly conserved (unchanged) under
+  simultaneous cyclic row/column shift.
 - `check_duality` — does a named grammar representation diagonalize an
   operator, i.e. is its carrier the operator's eigenbasis? Reuses
   `operator.py`'s already-verified machinery (`linear_probe_matrices`,
@@ -40,8 +40,7 @@ than a fabricated one — see each function's docstring:
   `rank_by_diagonalization`'s full-grammar ranking. The concrete instance:
   `dft_full` is dual to any circulant operator (textbook fact, already
   verified in `operator.py` against a random circulant test matrix); this
-  makes the same check reusable against real data, e.g. a genuinely
-  circulant TSP distance matrix.
+  makes the same check reusable against real data.
 
 The remaining vocabulary (compositionality, degeneracy, topology,
 correlation, entanglement) is still NOT implemented — this package has no
@@ -210,7 +209,7 @@ def check_conservation(
     row/column shift (`M[p][:, p] == M` for every rotation `p`), the invariant
     a circulant-deviation score measures (`deviation_threshold=0.0` and the
     default cyclic-group permutations reduce this function to exactly that
-    formula; `examples/tests/test_tsp_circulant_structure.py` checks it on TSP
+    formula; an example test checks it on circulant
     distance matrices, both exactly circulant (`holds=True`, score `~0`) and
     symmetry-broken (`holds=False`, score growing with the perturbation)). Left `None`, works for *any* supplied permutation group, not
     only cyclic shifts, since "conserved under a group action" is the actual
@@ -252,8 +251,7 @@ def check_duality(
     `operator.py` against a random circulant test matrix
     (`off_diagonal_energy` ~1e-16 for `dft_full`). This function makes that same
     check reusable against any operator batch — including real near-circulant
-    data (see `examples/tests/test_tsp_circulant_structure.py` for circulant TSP
-    distance matrices).
+    data such as circulant distance matrices.
 
     Reuses `operator.py`'s probing/transport machinery for one specific,
     named claim ("is `dual_representation_id` dual to this operator") rather
