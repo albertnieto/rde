@@ -1,14 +1,13 @@
 # Agent Correction Playbook
 
-Durable engineering memory for RDE work. `AGENTS.md` is the repository guide;
-`CLAUDE.md` is the environment policy. Cursor rules in `.cursor/rules/` point
-here.
+Durable engineering memory for RDE work. `AGENTS.md` holds the rules for
+agents. Cursor rules in `.cursor/rules/` point here.
 
 ## Before editing
 
 1. Classify work as **library** (`src/rde/`) or **example** (`examples/`). The
    library must not import examples, domains or private packages.
-2. Read `AGENTS.md`, `CLAUDE.md`, the relevant RDE docs, then inspect `git
+2. Read `AGENTS.md`, the relevant RDE docs, then inspect `git
    status` and the current diff. Preserve unrelated changes.
 3. Use `.venv/bin/python3` for every project command.
 4. Run `.venv/bin/python3 -c "import rde; print(rde.machine_profile())"` before backend/GPU work.

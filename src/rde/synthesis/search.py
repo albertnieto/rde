@@ -213,8 +213,8 @@ def synthesize(
     `on_progress`, if given, is called once per unit of real completed work:
     once per instance while precomputing brute-force ground truth (the one
     step that is exponential by design and can run long for a careless
-    `--size`), then once per skeleton evaluated. This is the CLAUDE.md-
-    mandated live-progress hook for any non-trivial RDE run — the caller
+    `--size`), then once per skeleton evaluated. This is the
+    live-progress hook for any non-trivial RDE run — the caller
     (e.g. `cmd_synthesize`) wires it to `RdeConsole.task_progress`, which
     already gives both a live TTY bar and durable `--log-progress` lines for
     free, so this function itself stays console-agnostic.

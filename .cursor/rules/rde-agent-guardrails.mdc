@@ -5,7 +5,7 @@ alwaysApply: true
 
 # RDE Agent Guardrails
 
-Read `AGENTS.md`, `CLAUDE.md`, and
+Read `AGENTS.md` and
 `docs/engineering/agent-correction-playbook.md` before changing code.
 
 - **Session start:** read and follow
