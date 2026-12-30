@@ -62,3 +62,11 @@ one: one line that says what is done and what needs a decision.
 
 For recurring engineering corrections see
 [`docs/engineering/agent-correction-playbook.md`](docs/engineering/agent-correction-playbook.md).
+
+## Exact sources
+
+Every implementation names the source it comes from, in its doc comment or docstring:
+a paper with its version and the equation or algorithm number, or a repository with its
+full commit, file and function. It says whether it follows the source exactly, or where
+it differs and why. Code with no source says "own design". Never write a reference from
+memory: read the place first.
